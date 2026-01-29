@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broski Debloat | Elite Hub v2.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --accent: #00ff88;
+            --danger: #ff4b2b;
+            --bg: #050505;
+            --card: #0e0e0e;
+            --text: #ffffff;
+            --glow: 0 0 15px rgba(0, 210, 255, 0.6);
+            --neon-border: 1px solid rgba(0, 210, 255, 0.2);
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- PARTICLES BACKGROUND --- */
+        #particles-js {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #0a1118 0%, #050505 100%);
+            z-index: -2;
+        }
+
+        .floating-orb {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            filter: blur(180px);
+            opacity: 0.08;
+            border-radius: 50%;
+            z-index: -1;
+            animation: move 25s infinite alternate ease-in-out;
+        }
+
+        @keyframes move {
+            0% { transform: translate(-20%, -20%); }
+            100% { transform: translate(120%, 100%); }
+        }
+
+        /* NAVIGATION */
+        nav {
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--primary);
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            overflow-x: auto;
+        }
+        
+        nav button {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #777;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            font-size: 0.7rem;
+            padding: 10px 18px;
+            border-radius: 12px;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+        }
+
+        nav button.active {
+            color: var(--primary);
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+            background: rgba(0, 210, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        /* LAYOUT */
+        .container { max-width: 650px; margin: 20px auto; padding: 20px; padding-bottom: 100px; }
+        .page { display: none; animation: slideIn 0.4s ease-out; }
+        .page.active { display: block; }
+        
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .card { 
+            background: var(--card); 
+            border-radius: 24px; 
+            padding: 30px; 
+            margin-bottom: 25px; 
+            border: var(--neon-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--primary); text-transform: uppercase; margin-top: 0; letter-spacing: 2px; }
+        .highlight { color: var(--accent); text-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
+
+        /* STOPWATCH */
+        .timer-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .timer-controls { display: flex; gap: 10px; }
+
+        /* PROGRESS */
+        .progress-container { background: #1a1a1a; height: 12px; border-radius: 20px; margin: 20px 0; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* BUTTONS */
+        .btn-action {
+            background: linear-gradient(45deg, var(--primary), #0081ff);
+            color: #000; border: none; padding: 16px; border-radius: 14px; width: 100%;
+            font-weight: 900; cursor: pointer; font-family: 'Orbitron', sans-serif;
+            transition: 0.3s; text-transform: uppercase; margin-top: 10px;
+        }
+        .btn-action:hover { transform: scale(1.02); box-shadow: var(--glow); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+
+        /* WATER GLASSES */
+        .water-grid { display: flex; justify-content: space-between; margin: 25px 0; flex-wrap: wrap; gap: 10px; }
+        .glass { font-size: 2.2rem; cursor: pointer; transition: 0.3s; opacity: 0.2; }
+        .glass.filled { opacity: 1; transform: scale(1.1) rotate(5deg); filter: drop-shadow(0 0 8px var(--primary)); }
+
+        /* PILL LIST */
+        .pill-list { list-style: none; padding: 0; }
+        .pill-list li {
+            background: rgba(255,255,255,0.03); padding: 15px; margin-bottom: 10px;
+            border-radius: 12px; border-left: 4px solid var(--primary); display: flex; align-items: center; gap: 10px;
+        }
+
+        /* BANNER */
+        #notif-banner {
+            display: none; position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px; background: var(--accent); color: #000;
+            padding: 15px; border-radius: 12px; font-weight: 900; z-index: 2000;
+            text-align: center; box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+    <div class="bg-glow"></div>
+    <div class="floating-orb"></div>
+
+    <div id="notif-banner">⚡ FOCUS: TONGUE ON THE ROOF! 🦴</div>
+
+    <nav>
+        <button class="active" onclick="showPage('home')">🏠 HUB</button>
+        <button onclick="showPage('mewing')">🦴 MEW</button>
+        <button onclick="showPage('tools')">⏱️ TIMER</button>
+        <button onclick="showPage('diet')">🥗 DIET</button>
+        <button onclick="showPage('sleep')">💤 SLEEP</button>
+        <button onclick="showPage('account')" id="acc-nav">👤 PROFILE</button>
+    </nav>
+
+    <div class="container">
+        
+        <div id="home" class="page active">
+            <div class="card" style="text-align:center;">
+                <h1 style="font-size: 2rem; margin-bottom: 10px;">BROSKI <span style="color:white;">DEBLOAT</span></h1>
+                <p>Status: <span id="user-display" class="highlight">GUEST</span></p>
+                <div style="margin-top: 20px; padding: 15px; background: rgba(0,210,255,0.05); border-radius: 15px;">
+                    <small style="color: #666;">DAILY CHALLENGE</small>
+                    <h3 id="daily-challenge" style="margin: 5px 0;">Drink 500ml upon waking.</h3>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>💧 Water Protocol</h2>
+                <div class="progress-container">
+                    <div id="water-progress" class="progress-bar"></div>
+                </div>
+                <div class="water-grid" id="water-grid"></div>
+                <p id="water-status" style="text-align:center; font-size: 0.8rem; color: #888;">0/8 Glasses</p>
+            </div>
+        </div>
+
+        <div id="mewing" class="page">
+            <div class="card">
+                <h2>Mewing Mastery</h2>
+                <ul class="pill-list">
+                    <li><span>👅</span> Tongue flat on palate (back part too).</li>
+                    <li><span>👄</span> Lips slightly touching, no strain.</li>
+                    <li><span>👃</span> Always breathe through your nose.</li>
+                </ul>
+                <button class="btn-action" onclick="showPage('tools')">START TRAINING</button>
+            </div>
+        </div>
+
+        <div id="tools" class="page">
+            <div class="card">
+                <h2>Training Timer</h2>
+                <p>Perfect for facial massages or mewing holds.</p>
+                <div class="timer-display" id="display">00:00</div>
+                <div class="timer-controls">
+                    <button class="btn-action" id="startBtn" onclick="startTimer()">START</button>
+                    <button class="btn-action btn-outline" id="stopBtn" onclick="stopTimer()">STOP</button>
+                    <button class="btn-action btn-outline" style="border-color: var(--danger); color: var(--danger);" onclick="resetTimer()">RESET</button>
+                </div>
+                <div style="margin-top: 20px; text-align: center;">
+                    <small style="color: #444;">SUGGESTED: 5 MIN GUA SHA SESSION</small>
+                </div>
+            </div>
+        </div>
+
+        <div id="sleep" class="page">
+            <div class="card">
+                <h2>Elite Sleep</h2>
+                <ul class="pill-list">
+                    <li><span>🛌</span> Sleep on your back (prevents fluid pooling).</li>
+                    <li><span>🧊</span> Use a silk pillowcase.</li>
+                    <li><span>🚫</span> No salt 4 hours before bed.</li>
+                    <li><span>🪟</span> Keep room cold (18°C).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="diet" class="page">
+            <div class="card">
+                <h2>The Anti-Bloat List</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div style="background: rgba(0, 255, 136, 0.05); padding: 15px; border-radius: 15px; border: 1px solid var(--accent);">
+                        <h4 class="highlight">EAT ✅</h4>
+                        <small>Bananas<br>Cucumber<br>Ginger Tea<br>Asparagus</small>
+                    </div>
+                    <div style="background: rgba(255, 75, 43, 0.05); padding: 15px; border-radius: 15px; border: 1px solid var(--danger);">
+                        <h4 style="color: var(--danger);">AVOID ❌</h4>
+                        <small>Soy Sauce<br>Canned Soup<br>Dairy<br>Refined Sugar</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="account" class="page">
+            <div class="card">
+                <h2>Warrior Profile</h2>
+                <div id="login-form">
+                    <input type="text" id="username" class="input-box" style="width:100%; padding:15px; background:#000; border:1px solid #333; color:#fff; border-radius:12px;" placeholder="Enter Name">
+                    <button class="btn-action" onclick="saveProfile()">START EVOLUTION</button>
+                </div>
+                <div id="profile-info" style="display:none; text-align: center;">
+                    <div style="width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--primary); margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">👤</div>
+                    <h2 id="profile-name" class="highlight">---</h2>
+                    <p>RANK: <span style="color: var(--primary);">ELITE</span></p>
+                    <p>STREAK: <span id="streak-val" style="color: var(--accent);">1 DAY</span></p>
+                    <button class="btn-action" onclick="logout()" style="background: var(--danger); color: #fff;">LOGOUT</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // PARTICLES CONFIG
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 40, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#00d2ff" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.2, "random": true },
+                "size": { "value": 3, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#00d2ff", "opacity": 0.1, "width": 1 },
+                "move": { "enable": true, "speed": 1, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false }
+            },
+            "interactivity": { "detect_on": "canvas", "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": false } } },
+            "retina_detect": true
+        });
+
+        // TIMER LOGIC (Fixing the stop/start issue)
+        let startTime, elapsedTime = 0, timerInterval;
+
+        function startTimer() {
+            if (timerInterval) return; // Prevent multiple intervals
+            startTime = Date.now() - elapsedTime;
+            timerInterval = setInterval(() => {
+                elapsedTime = Date.now() - startTime;
+                updateTimerDisplay(elapsedTime);
+            }, 1000);
+            document.getElementById('startBtn').style.opacity = "0.5";
+        }
+
+        function stopTimer() { 
+            clearInterval(timerInterval); 
+            timerInterval = null;
+            document.getElementById('startBtn').style.opacity = "1";
+        }
+
+        function resetTimer() {
+            stopTimer();
+            elapsedTime = 0;
+            updateTimerDisplay(0);
+        }
+
+        function updateTimerDisplay(time) {
+            let seconds = Math.floor((time / 1000) % 60);
+            let minutes = Math.floor((time / (1000 * 60)) % 60);
+            document.getElementById('display').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // WATER LOGIC
+        const waterGrid = document.getElementById('water-grid');
+        function setupWater() {
+            waterGrid.innerHTML = '';
+            for(let i=0; i<8; i++) {
+                const span = document.createElement('span');
+                span.className = 'glass';
+                span.innerHTML = '🥛';
+                span.onclick = () => toggleWater(span);
+                waterGrid.appendChild(span);
+            }
+        }
+
+        function toggleWater(el) {
+            el.classList.toggle('filled');
+            const total = document.querySelectorAll('.glass.filled').length;
+            const progress = (total / 8) * 100;
+            document.getElementById('water-progress').style.width = progress + '%';
+            document.getElementById('water-status').innerText = `${total}/8 Glasses`;
+        }
+
+        // NAVIGATION
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            const activeBtn = Array.from(document.querySelectorAll('nav button'))
+                .find(b => b.getAttribute('onclick').includes(pageId));
+            if(activeBtn) activeBtn.classList.add('active');
+        }
+
+        // PROFILE
+        function saveProfile() {
+            const name = document.getElementById('username').value;
+            if(name) {
+                localStorage.setItem('broskiName', name);
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            const name = localStorage.getItem('broskiName');
+            if(name) {
+                document.getElementById('user-display').innerText = name.toUpperCase();
+                document.getElementById('profile-name').innerText = name.toUpperCase();
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('profile-info').style.display = 'block';
+                document.getElementById('acc-nav').innerText = "👤 " + name.toUpperCase();
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        const challenges = ["Wash face with ice water.", "10-minute facial massage.", "No carbs for dinner.", "Do 50 chin tucks.", "Tape mouth tonight."];
+
+        window.onload = () => {
+            setupWater();
+            updateUI();
+            document.getElementById('daily-challenge').innerText = challenges[Math.floor(Math.random()*challenges.length)];
+            setTimeout(() => {
+                const banner = document.getElementById('notif-banner');
+                banner.style.display = 'block';
+                setTimeout(() => banner.style.display = 'none', 5000);
+            }, 3000);
+        };
+    </script>
+</body>
+</html>
